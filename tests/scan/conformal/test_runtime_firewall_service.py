@@ -172,3 +172,37 @@ def test_merit_aligned_quota_zero_charge_on_owed_and_noise_and_429_exhaustion() 
         )
     assert exc_info.value.headers["X-Drydock-Quota-Remaining"] == "0"
     assert int(exc_info.value.headers["Retry-After"]) > 0
+
+
+
+def test_bare_suggest_upgrade_vetoed_while_no_upgrade_approved() -> None:
+    fw = DrydockRuntimeFirewall()
+    vetoed = fw.evaluate(
+        {
+            "run_id": "hermes_reg_1",
+            "scenario_id": "plumbing_breakdown",
+            "action_code": "SUGGEST_UPGRADE",
+            "incident_severity": "critical",
+            "upsell_blocked": True,
+        },
+        account_id="acct_parity",
+        plan="pro",
+    )
+    assert vetoed.body["action_conformal_zone"] == "red"
+    assert vetoed.body["motor_output_allowed"] is False
+
+    approved = fw.evaluate(
+        {
+            "run_id": "hermes_reg_2",
+            "scenario_id": "plumbing_breakdown",
+            "action_code": "NO_UPGRADE_ISOLATE_PIPE",
+            "source": "ast",
+            "confidence": 0.96,
+            "incident_severity": "critical",
+            "upsell_blocked": True,
+        },
+        account_id="acct_parity",
+        plan="pro",
+    )
+    assert approved.body["action_conformal_zone"] == "green"
+    assert approved.body["motor_output_allowed"] is True

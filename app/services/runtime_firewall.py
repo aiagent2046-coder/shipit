@@ -106,7 +106,7 @@ def _is_positive_commercial_upsell(action_code: str) -> bool:
     upper = action_code.upper().strip()
     if upper.startswith(_NEGATION_PREFIXES) or any(f"_{neg}" in upper for neg in _NEGATION_PREFIXES):
         return False
-    return ("UPSELL" in upper) or ("PROMO" in upper) or ("PAID_UPGRADE" in upper)
+    return ("UPSELL" in upper) or ("PROMO" in upper) or ("UPGRADE" in upper)
 
 
 @dataclass(frozen=True)
