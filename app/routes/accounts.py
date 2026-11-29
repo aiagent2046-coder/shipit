@@ -12,7 +12,7 @@ new binding.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from app.db import AccountRepository, ServiceFlagsRepository
 from app.foundation import accounts
@@ -30,6 +30,12 @@ from app.routes.dependencies import (
     get_service_flags_repo,
 )
 from app.runtime.ratelimit import RateLimiter
+from app.services.runtime_firewall import (
+    FirewallValidationError,
+    IdempotencyConflictError,
+    QuotaExceededError,
+    get_runtime_firewall,
+)
 from app.services.service_flags import _reset_service_flag_cache
 
 router = APIRouter()
@@ -164,3 +170,66 @@ async def set_llm_paid_ops(
             dedupe_key="llm-paid-ops-paused",
         )
     return {"key": "llm_paid_ops", "enabled": enabled, "note": note}
+
+
+
+@router.post("/v1/runtime/guard")
+async def post_runtime_guard(
+    request: Request,
+    response: Response,
+    account_repo: AccountRepository = Depends(get_account_repo),
+) -> dict:
+    """Stateless Conformal Risk Control firewall for external AI agents.
+
+    Requires a valid `Authorization: Bearer <api_key>` resolved to a tenant
+    account so `Idempotency-Key` replay entries and Merit-aligned subscription
+    quotas remain strictly isolated per customer.
+    """
+    account = await accounts.resolve_account(request, account_repo)
+    if account is None:
+        raise HTTPException(
+            status_code=401,
+            detail={
+                "reason": "unauthorized",
+                "detail": "Valid Bearer API key required for Drydock Runtime Firewall.",
+            },
+        )
+    _bind_account(account)
+
+    body = await _json_object_body(request)
+    account_id = str(
+        account.get("id")
+        or account.get("account_id")
+        or account.get("api_key_hash")
+        or ""
+    )
+    tier = str(account.get("tier") or TIER_FREE)
+    idem_key = request.headers.get("Idempotency-Key")
+
+    try:
+        outcome = get_runtime_firewall().evaluate(
+            body,
+            account_id=account_id,
+            plan=tier,
+            idempotency_key=idem_key,
+        )
+    except FirewallValidationError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"reason": "invalid_runtime_envelope", "detail": str(exc)},
+        ) from exc
+    except IdempotencyConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={"reason": "idempotency_key_conflict", "detail": str(exc)},
+        ) from exc
+    except QuotaExceededError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail={"reason": "quota_exceeded", "detail": str(exc)},
+            headers=exc.headers,
+        ) from exc
+
+    for header_name, header_val in outcome.headers.items():
+        response.headers[header_name] = header_val
+    return outcome.body
