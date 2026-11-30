@@ -331,6 +331,35 @@ def _scope_bindings(scope: ast.AST) -> tuple[set[str], set[str]]:
     return set(writes), {name for name, count in writes.items() if count == 1} - mutable
 
 
+def _container_aliases(node: ast.AST, state: dict[str, _Binding]) -> set[str]:
+    """Mutable literal containers exposed to aliasing by an assignment RHS.
+
+    Direct bindings (`alias = clauses`), nested container literals (`[clauses]`)
+    and conditional container selection (`clauses if cond else []`) expose the
+    underlying list to later mutation through the new name. Reading a container
+    solely as a boolean condition (`if clauses`) or inside a string expression
+    (`f"WHERE {' AND '.join(clauses)}"`) produces a bool/str, never an alias.
+    """
+    if isinstance(node, ast.Name):
+        return {node.id} if state.get(node.id, _UNKNOWN).container else set()
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        found: set[str] = set()
+        for elt in node.elts:
+            found |= _container_aliases(elt, state)
+        return found
+    if isinstance(node, ast.Dict):
+        found = set()
+        for item in [*node.keys, *node.values]:
+            if item is not None:
+                found |= _container_aliases(item, state)
+        return found
+    if isinstance(node, ast.Starred):
+        return _container_aliases(node.value, state)
+    if isinstance(node, ast.IfExp):
+        return _container_aliases(node.body, state) | _container_aliases(node.orelse, state)
+    return set()
+
+
 class _QueryFlow:
     """Bounded, source-ordered local bindings; never execute a function call."""
 
@@ -563,9 +592,8 @@ class _QueryFlow:
                 if node.value is None:  # An annotation alone does not rebind.
                     continue
                 value = self.expression(node.value, state, stable)
-                escaped = {child.id for child in ast.walk(node.value) if isinstance(child, ast.Name)
-                           and state.get(child.id, _UNKNOWN).container}
-                if escaped and isinstance(node.value, (ast.Name, ast.List, ast.Tuple, ast.Dict, ast.Set, ast.IfExp)):
+                escaped = _container_aliases(node.value, state)
+                if escaped:
                     # Refuse alias tracking rather than freezing a mutable
                     # fragment list when another name can append request data.
                     for name in escaped:
