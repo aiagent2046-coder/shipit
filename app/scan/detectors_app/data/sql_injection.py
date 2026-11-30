@@ -203,14 +203,20 @@ def _is_literal_iterable(node: ast.AST, known: frozenset[str] = frozenset()) -> 
         # external value. Only single-generator, filter-free forms qualify.
         if len(node.generators) != 1 or node.generators[0].ifs:
             return False
-        if (not node.generators[0].is_async and isinstance(node.elt, ast.Constant)
-                and node.elt.value == "?"
-                and not any(isinstance(child, ast.NamedExpr) for child in ast.walk(node))):
-            # Input changes the number of placeholders, never SQL characters.
+        gen = node.generators[0]
+        bound = {n.id for n in ast.walk(gen.target) if isinstance(n, ast.Name)}
+        iter_names = {n.id for n in ast.walk(gen.iter) if isinstance(n, ast.Name)}
+        safe_known = known - frozenset(bound | iter_names)
+        if (not gen.is_async
+                and not any(isinstance(child, ast.NamedExpr) for child in ast.walk(node))
+                and not any(isinstance(child, (ast.Attribute, ast.Subscript)) for child in ast.walk(gen.target))
+                and not isinstance(node.elt, (ast.Tuple, ast.List, ast.Set, ast.Dict))
+                and (not isinstance(node.elt, ast.Constant) or isinstance(node.elt.value, str))
+                and _is_literal(node.elt, safe_known)):
+            # Input changes only the repetition count of a fixed SQL fragment/placeholder.
             return True
-        if not _is_literal(node.generators[0].iter, known):
+        if not _is_literal(gen.iter, known):
             return False
-        bound = {n.id for n in ast.walk(node.generators[0].target) if isinstance(n, ast.Name)}
         element = node.elt
         if isinstance(element, ast.JoinedStr):
             return all(isinstance(v, ast.Constant)

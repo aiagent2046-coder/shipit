@@ -1,4 +1,4 @@
 """Analysis identity shared by server and offline browser entry points."""
 
-# Calibrate explicit redaction markers in assignment rules and conditional literal join in SQL AST.
-AUDIT_ENGINE_VERSION = "2026-11-30-1"
+# Allow constant SQL clause comprehensions whose element does not reference loop/iter bindings.
+AUDIT_ENGINE_VERSION = "2026-12-01-1"

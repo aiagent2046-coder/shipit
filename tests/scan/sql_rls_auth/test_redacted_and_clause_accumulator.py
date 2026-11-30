@@ -92,3 +92,38 @@ def test_tainted_clause_append_and_container_alias_still_report() -> None:
         "    return conn.execute(f\"SELECT * FROM t {where_sql}\")\n"
     )
     assert len(scan_sql_injection(_zip_of({"src/bad2.py": aliased_list}))) == 1
+
+
+def test_constant_clause_generator_over_runtime_patterns_is_silent() -> None:
+    src = (
+        "def search_speakers(conn, exclude_session_id, name, limit=4):\n"
+        "    norm = name.replace('ё', 'е')\n"
+        "    expr = \"REPLACE(content,'ё','е')\"\n"
+        "    patterns = [f\"%{norm}%\"]\n"
+        "    if len(norm) > 4:\n"
+        "        patterns.append(f\"%{norm[:4]}%\")\n"
+        "    clauses = \" OR \".join(f\"{expr} LIKE ?\" for _ in patterns)\n"
+        "    return conn.execute(\n"
+        "        f\"SELECT * FROM messages WHERE session_id != ? AND ({clauses}) LIMIT ?\",\n"
+        "        (exclude_session_id, *patterns, limit),\n"
+        "    )\n"
+    )
+    assert scan_sql_injection(_zip_of({"src/persistent_memory.py": src})) == []
+
+
+def test_comprehension_referencing_loop_var_or_mutated_iter_still_reports() -> None:
+    shadowed = (
+        "def bad_shadow(conn, untrusted_cols):\n"
+        "    col = 'id'\n"
+        "    clauses = ' OR '.join(f\"{col} LIKE ?\" for col in untrusted_cols)\n"
+        "    return conn.execute(f\"SELECT * FROM t WHERE {clauses}\")\n"
+    )
+    assert len(scan_sql_injection(_zip_of({"src/bad_shadow.py": shadowed}))) == 1
+
+    iter_mutated = (
+        "def bad_iter_mutation(conn, raw):\n"
+        "    clauses = ['id = ?']\n"
+        "    joined = ' OR '.join(' AND '.join(clauses) for _ in [clauses.append(raw)])\n"
+        "    return conn.execute(f\"SELECT * FROM t WHERE {joined}\")\n"
+    )
+    assert len(scan_sql_injection(_zip_of({"src/bad_iter.py": iter_mutated}))) == 1
