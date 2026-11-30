@@ -189,6 +189,13 @@ _SYNTHETIC_WORDS = (
     "forlogs",
 )
 _ELLIPSIS_RE = re.compile(r"\.\.\.|…")
+# Explicit log/repr scrub tokens (e.g. api_key='***REDACTED***', '[REDACTED]',
+# '<REDACTED>') announce absence of secret material rather than a credential.
+# Bare words like 'redacted' stay out so SQL/test fixtures keep their contract.
+_REDACTION_MARKER_RE = re.compile(
+    r"\A(?:\*{2,}REDACTED\*{2,}|\[REDACTED\]|<REDACTED>|\{REDACTED\})\Z",
+    re.IGNORECASE,
+)
 
 
 def value_looks_synthetic(value: str) -> bool:
@@ -1232,6 +1239,8 @@ def iter_secret_matches(fileobj: BinaryIO, *, coverage: dict | None = None) -> I
                             if line_offset + candidate.start() in shell_substitutions:
                                 continue
                         if rule.id in {"generic-assignment", "sql-secret-assignment"}:
+                            if _REDACTION_MARKER_RE.fullmatch(candidate.group("value")):
+                                continue
                             value_start = (lineno, len(line[:candidate.start("value")].encode("utf-8")))
                             value_end = (lineno, len(line[:candidate.end("value")].encode("utf-8")))
                             # Only an entire formatted field is nonliteral;
