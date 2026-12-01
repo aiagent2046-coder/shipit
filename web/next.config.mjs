@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   async redirects() {
     return [{ source: "/scanner", destination: "/scanner/index.html", permanent: false }];
   },
