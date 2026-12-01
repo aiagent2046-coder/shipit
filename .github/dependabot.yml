@@ -19,6 +19,10 @@ updates:
     # itself is upgraded, which is the only way it should ever move.
     ignore:
       - dependency-name: pydantic-core
+      - dependency-name: tree-sitter
+      - dependency-name: tree-sitter-javascript
+      - dependency-name: tree-sitter-typescript
+      - dependency-name: pglast
     groups:
       python-minor-patch:
         update-types: [minor, patch]
