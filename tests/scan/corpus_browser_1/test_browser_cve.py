@@ -19,7 +19,7 @@ CATALOG = json.loads((ROOT / 'app/data/cve-catalog.json').read_text())
 # cves/2026/2xxx/CVE-2026-2950.json and cves/2024/7xxx/CVE-2024-7297.json
 REAL_CASES = [
     ('npm', 'lodash', '4.17.23', 'CVE-2026-2950', True),
-    ('npm', 'lodash', '4.18.0', 'CVE-2026-2950', False),
+    ('npm', 'lodash', '4.18.1', 'CVE-2026-2950', False),
     ('PyPI', 'langflow', '1.0.12', 'CVE-2024-7297', True),
     ('PyPI', 'langflow', '1.0.13', 'CVE-2024-7297', False),
 ]
