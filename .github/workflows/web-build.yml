@@ -93,3 +93,9 @@ jobs:
       # supplies the real values for the deployment it serves.
       - name: Build
         run: npm run build
+
+      # Boot the compiled production server and verify live HTTP security
+      # invariants: unique per-request CSP nonces matching every inline
+      # <script>, no X-Powered-By banner, and intact /scanner/* WASM CSP.
+      - name: Verify live CSP nonces and security headers
+        run: npm run verify:headers

@@ -8,7 +8,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verify:headers": "node scripts/verify-security-headers.mjs"
   },
   "engines": {
     "node": ">=22.22.2"
