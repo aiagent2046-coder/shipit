@@ -212,7 +212,7 @@ def exercise(namespace, temporary):
                 "PyPI fixed boundary still matches the targeted advisories")
         require(second["changes"]["no_longer_reported"] and second["changes"]["same_engine_and_catalog"],
                 "Comparable watch history delta missing")
-        write_pnpm(root, "4.18.0")
+        write_pnpm(root, "4.18.1")
         _, third = cli.poll_project(db, root, state, second_key)
         require("CVE-2026-2950" not in ids(third), "npm fixed boundary still matches targeted CVE")
         require(third["dependency_cve"]["dependencies_checked"] == 2, "Mutation lost dependency coverage")
