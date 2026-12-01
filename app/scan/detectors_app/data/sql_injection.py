@@ -203,14 +203,20 @@ def _is_literal_iterable(node: ast.AST, known: frozenset[str] = frozenset()) -> 
         # external value. Only single-generator, filter-free forms qualify.
         if len(node.generators) != 1 or node.generators[0].ifs:
             return False
-        if (not node.generators[0].is_async and isinstance(node.elt, ast.Constant)
-                and node.elt.value == "?"
-                and not any(isinstance(child, ast.NamedExpr) for child in ast.walk(node))):
-            # Input changes the number of placeholders, never SQL characters.
+        gen = node.generators[0]
+        bound = {n.id for n in ast.walk(gen.target) if isinstance(n, ast.Name)}
+        iter_names = {n.id for n in ast.walk(gen.iter) if isinstance(n, ast.Name)}
+        safe_known = known - frozenset(bound | iter_names)
+        if (not gen.is_async
+                and not any(isinstance(child, ast.NamedExpr) for child in ast.walk(node))
+                and not any(isinstance(child, (ast.Attribute, ast.Subscript)) for child in ast.walk(gen.target))
+                and not isinstance(node.elt, (ast.Tuple, ast.List, ast.Set, ast.Dict))
+                and (not isinstance(node.elt, ast.Constant) or isinstance(node.elt.value, str))
+                and _is_literal(node.elt, safe_known)):
+            # Input changes only the repetition count of a fixed SQL fragment/placeholder.
             return True
-        if not _is_literal(node.generators[0].iter, known):
+        if not _is_literal(gen.iter, known):
             return False
-        bound = {n.id for n in ast.walk(node.generators[0].target) if isinstance(n, ast.Name)}
         element = node.elt
         if isinstance(element, ast.JoinedStr):
             return all(isinstance(v, ast.Constant)
@@ -329,6 +335,35 @@ def _scope_bindings(scope: ast.AST) -> tuple[set[str], set[str]]:
             mutations.update(child.id for child in ast.walk(node.value) if isinstance(child, ast.Name))
     mutable.update(mutations & containers)
     return set(writes), {name for name, count in writes.items() if count == 1} - mutable
+
+
+def _container_aliases(node: ast.AST, state: dict[str, _Binding]) -> set[str]:
+    """Mutable literal containers exposed to aliasing by an assignment RHS.
+
+    Direct bindings (`alias = clauses`), nested container literals (`[clauses]`)
+    and conditional container selection (`clauses if cond else []`) expose the
+    underlying list to later mutation through the new name. Reading a container
+    solely as a boolean condition (`if clauses`) or inside a string expression
+    (`f"WHERE {' AND '.join(clauses)}"`) produces a bool/str, never an alias.
+    """
+    if isinstance(node, ast.Name):
+        return {node.id} if state.get(node.id, _UNKNOWN).container else set()
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        found: set[str] = set()
+        for elt in node.elts:
+            found |= _container_aliases(elt, state)
+        return found
+    if isinstance(node, ast.Dict):
+        found = set()
+        for item in [*node.keys, *node.values]:
+            if item is not None:
+                found |= _container_aliases(item, state)
+        return found
+    if isinstance(node, ast.Starred):
+        return _container_aliases(node.value, state)
+    if isinstance(node, ast.IfExp):
+        return _container_aliases(node.body, state) | _container_aliases(node.orelse, state)
+    return set()
 
 
 class _QueryFlow:
@@ -563,9 +598,8 @@ class _QueryFlow:
                 if node.value is None:  # An annotation alone does not rebind.
                     continue
                 value = self.expression(node.value, state, stable)
-                escaped = {child.id for child in ast.walk(node.value) if isinstance(child, ast.Name)
-                           and state.get(child.id, _UNKNOWN).container}
-                if escaped and isinstance(node.value, (ast.Name, ast.List, ast.Tuple, ast.Dict, ast.Set, ast.IfExp)):
+                escaped = _container_aliases(node.value, state)
+                if escaped:
                     # Refuse alias tracking rather than freezing a mutable
                     # fragment list when another name can append request data.
                     for name in escaped:
