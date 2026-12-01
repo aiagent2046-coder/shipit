@@ -1,7 +1,7 @@
 """The operator-side locks on the site-structure scan script.
 
 `run_web_structure_scan` has its own consent gate, its own SSRF guard and its
-own honest statuses, tested in tests/test_web_scan.py. These are the locks in
+own honest statuses, tested in tests/delivery/proof_web/test_web_scan.py. These are the locks in
 front of it: the ones a person trips over at 1am with a terminal open.
 
 Every refusal here must happen BEFORE any request. A guard that fires after the
@@ -14,8 +14,8 @@ import json
 
 import pytest
 
-import scripts.scan_site as scan_site
-from app.proof.web_scan import WebFinding, WebScanResult
+import scripts.ops.scan_site as scan_site
+from app.proof.cors.web_scan import WebFinding, WebScanResult
 
 URL = "https://example.com"
 

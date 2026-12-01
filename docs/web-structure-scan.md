@@ -7,10 +7,10 @@ exposed files, directory listings, transport-security headers, cookie flags,
 CORS policy, security.txt. Those live in how the site is served, not in any
 single asset, and no static scan of the repository can see them.
 
-Kernel: `app/proof/web_scan.py` (`run_web_structure_scan`).
-Operator edge: `scripts/scan_site.py` (consent through the environment, like
-`probe_supabase_rls_live.py`). Tests: `tests/test_web_scan.py` (faked network
-boundary + a real in-process HTTP stand), `tests/test_scan_site_cli.py`.
+Kernel: `app/proof/cors/web_scan.py` (`run_web_structure_scan`).
+Operator edge: `scripts/ops/scan_site.py` (consent through the environment, like
+`probe_supabase_rls_live.py`). Tests: `tests/delivery/proof_web/test_web_scan.py` (faked network
+boundary + a real in-process HTTP stand), `tests/delivery/proof_web/test_scan_site_cli.py`.
 
 ## The contract
 
@@ -54,9 +54,9 @@ facts of configuration, not confirmed vulnerabilities.
 ## Use
 
     export SITE_SCAN_CONSENT=i-own-this-project
-    python scripts/scan_site.py https://example.com
-    python scripts/scan_site.py https://example.com --json --fail-on high
-    python scripts/scan_site.py http://127.0.0.1:8000 --allow-loopback   # local stand
+    python scripts/ops/scan_site.py https://example.com
+    python scripts/ops/scan_site.py https://example.com --json --fail-on high
+    python scripts/ops/scan_site.py http://127.0.0.1:8000 --allow-loopback   # local stand
 
 Exit codes follow `drydock-local`: 0 — ran, nothing at/above `--fail-on`;
 1 — findings at/above `--fail-on`; 2 — refused or failed before probing.

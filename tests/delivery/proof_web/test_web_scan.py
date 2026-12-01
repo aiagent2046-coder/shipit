@@ -20,7 +20,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-from app.proof.web_scan import (
+from app.proof.cors.web_scan import (
     EXPOSED_FILE_PROBES,
     LISTING_PATHS,
     MIN_DELAY_S,

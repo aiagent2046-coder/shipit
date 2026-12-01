@@ -25,7 +25,7 @@ built:
     into evidence, so a real secret stays where it was found and is never
     re-stored by us.
   * CONSENT has no default, exactly as rls_probe and fetch_served_bundle. The
-    typed phrase lives at the edges (scripts/scan_site.py, the future route);
+    typed phrase lives at the edges (scripts/ops/scan_site.py, the future route);
     the kernel takes `consent: bool` and answers `skipped` without it.
   * SSRF: the target goes through validate_deployment_url + resolve_and_vet
     from app/proof/served_bundle.py — every address the name resolves to must
@@ -773,7 +773,7 @@ def run_web_structure_scan(
     """Scan a site's structure with fixed, content-verified, read-only probes.
 
     The kernel takes `consent: bool`; the typed phrase (`i-own-this-project`)
-    is checked at the edges — scripts/scan_site.py today, the route when one
+    is checked at the edges — scripts/ops/scan_site.py today, the route when one
     exists — exactly as fetch_served_bundle does. A missing consent is
     `skipped`, an unsafe target is `skipped` with the reason, a target that
     will not answer is `error`; only a run that probed is `checked`.

@@ -1,7 +1,7 @@
 """Scan a site's STRUCTURE for exposed files and misconfiguration.
 
 Part of the consented-request family (RLS check → served-bundle check →
-this). The kernel is app/proof/web_scan.py; this is the operator edge.
+this). The kernel is app/proof/cors/web_scan.py; this is the operator edge.
 
 CONSENT IS NOT A FLAG. `SITE_SCAN_CONSENT` must be set to the exact string
 `i-own-this-project` — the same typed phrase the RLS probe and the bundle
@@ -16,8 +16,8 @@ payloads, no auth attempts, no exploitation. Everything it reports is an
 observable configuration fact.
 
     export SITE_SCAN_CONSENT=i-own-this-project
-    python scripts/scan_site.py https://example.com [--json] [--fail-on high]
-    python scripts/scan_site.py http://127.0.0.1:8000 --allow-loopback   # local stand
+    python scripts/ops/scan_site.py https://example.com [--json] [--fail-on high]
+    python scripts/ops/scan_site.py http://127.0.0.1:8000 --allow-loopback   # local stand
 
 Exit codes follow drydock-local: 0 — ran, nothing at/above --fail-on;
 1 — findings at/above --fail-on; 2 — refused or failed before any probe.
@@ -31,9 +31,9 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from app.proof.web_scan import (  # noqa: E402
+from app.proof.cors.web_scan import (  # noqa: E402
     SEVERITY_ORDER,
     render_text,
     run_web_structure_scan,
