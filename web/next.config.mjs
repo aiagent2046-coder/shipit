@@ -8,15 +8,10 @@ const nextConfig = {
     return [
       {
         // Baseline security headers on every frontend response. DENY is safe:
-        // the frontend is never embedded in an iframe. No ENFORCING CSP here —
-        // a correct Next.js CSP needs a nonce-based script policy (Next
-        // injects inline runtime scripts) and is deferred as a dedicated
-        // follow-up. The Report-Only policy below is that follow-up's first
-        // step: it names the target policy and surfaces its real violations
-        // (the inline runtime scripts above all) in browser consoles while
-        // blocking nothing. /scanner keeps its own stricter ENFORCING CSP
-        // from the block below; a Report-Only header alongside an enforcing
-        // one adds reports, never removes restrictions.
+        // the frontend is never embedded in an iframe. Enforcing per-request
+        // nonce Content-Security-Policy is attached by src/proxy.ts on all
+        // non-/scanner routes so Next.js stamps inline runtime scripts;
+        // /scanner/:path* keeps its own stricter static WASM CSP below.
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -25,10 +20,6 @@ const nextConfig = {
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains",
-          },
-          {
-            key: "Content-Security-Policy-Report-Only",
-            value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.drydock.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
           },
         ],
       },
