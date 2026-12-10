@@ -66,6 +66,15 @@ def test_runtime_chain_receipts_conformal_zones_and_merit_slicing() -> None:
                 assert meta["zone"] == ZONE_DAMPED_ADVISORY
             else:
                 assert meta["zone"] == ZONE_HUMAN_REVIEW
+                # Harmonized export contract (alignment Phase A): one event,
+                # one truth — matches the firewall envelope's (source, confidence).
+                assert (finding["source"], finding["confidence"]) == ("ast", 0.50)
+        elif rec["action_conformal_zone"] == "red":
+            # Runtime safety telemetry is never eligible for autonomous rewrites
+            # (agent_runtime stratum, lambda_fix = 0.0 by construction).
+            assert passes_conformal_fixpack_gate(finding) is False
+            assert meta["stratum"] == "agent_runtime"
+            assert meta["zone"] == ZONE_HUMAN_REVIEW
         elif rec["stratum_tag"] == "ast_compiled_habit":
             assert passes_conformal_fixpack_gate(finding) is True
             assert meta["zone"] == ZONE_AUTO_FIX

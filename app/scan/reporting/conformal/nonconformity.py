@@ -18,6 +18,7 @@ STRATUM_AST_CFG = "deterministic_ast_cfg"
 STRATUM_SECRET = "secret_pattern"
 STRATUM_CONFIG = "config_and_schema"
 STRATUM_LLM = "llm_rubric"
+STRATUM_AGENT_RUNTIME = "agent_runtime"
 
 _KNOWN_SECRET_RULE_IDS = frozenset(r.id for r in _SECRET_RULES)
 
@@ -39,6 +40,11 @@ def producer_stratum(
     masked: str = "",
 ) -> str:
     """Assign a finding to its statistical calibration stratum."""
+    # Runtime events exported by the BrainEngine SubAgentBus bridge
+    # (source="deterministic_guard"): safety telemetry, not code findings.
+    # They must never become eligible for autonomous source rewrites.
+    if source == "deterministic_guard":
+        return STRATUM_AGENT_RUNTIME
     if source == "llm" or rule_id.startswith("llm-"):
         return STRATUM_LLM
     if (

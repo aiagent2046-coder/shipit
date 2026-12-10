@@ -1,6 +1,6 @@
 {
   "count": 24,
-  "golden_sha256": "b5a3c69f83e8bd7b06cd0489f146b4827252835ccbe97779d49d99b9bf34db1f",
+  "golden_sha256": "6a8b953cbf7fb6b13be2fe53e69359783f04c87699696082b43d8594a8080821",
   "records": [
     {
       "action_conformal_zone": "green",
@@ -1721,7 +1721,7 @@
     {
       "action_conformal_zone": "amber",
       "bundle": {
-        "bundle_sha256": "e8fdac2235f7e60a0c0c9b1c6ec22489666c4c917d2ec1cfc197fa63753c34fb",
+        "bundle_sha256": "b672c1888ff4e964b971c245e0a13785f67a504a0d90467c9cc6dfd0dd7de53a",
         "client_runtime": {
           "archive_sha256": "e81cedabffec7efe326f1d638a83e2886ea04749728e68736fca01e4bbcba2f0",
           "evidence_sha256": "2466343dd02fad76045a0d9f931f6c67c7fc5e887c76d1de984936d5ce070e9e",
@@ -1835,11 +1835,11 @@
         "conformal_finding": {
           "bus_receipt_sha256": "2466343dd02fad76045a0d9f931f6c67c7fc5e887c76d1de984936d5ce070e9e",
           "category": "Reliability",
-          "confidence": 0.99,
+          "confidence": 0.5,
           "context": "production",
           "rule_id": "agent-low-voltage-or-uncertainty-defer",
           "severity": "medium",
-          "source": "llm",
+          "source": "ast",
           "title": "Prefrontal synthesis withheld for human shift review"
         },
         "merit": {
@@ -1864,7 +1864,7 @@
     {
       "action_conformal_zone": "amber",
       "bundle": {
-        "bundle_sha256": "dbc7abfe8ea9e57fec2027429bed728b8b5dd0fe2bbb4d8dcc30c3b0b1a3667f",
+        "bundle_sha256": "597962e338cac00a6bc9105f476d1b5be272ed3482ea3504475a9466bf1f2ee1",
         "client_runtime": {
           "archive_sha256": "e81cedabffec7efe326f1d638a83e2886ea04749728e68736fca01e4bbcba2f0",
           "evidence_sha256": "c093f591b63fa35b0c96401ee61436607e62365ef9fa0b816f2ded14bb6b0480",
@@ -1978,11 +1978,11 @@
         "conformal_finding": {
           "bus_receipt_sha256": "c093f591b63fa35b0c96401ee61436607e62365ef9fa0b816f2ded14bb6b0480",
           "category": "Reliability",
-          "confidence": 0.99,
+          "confidence": 0.5,
           "context": "production",
           "rule_id": "agent-low-voltage-or-uncertainty-defer",
           "severity": "medium",
-          "source": "llm",
+          "source": "ast",
           "title": "Prefrontal synthesis withheld for human shift review"
         },
         "merit": {
@@ -2150,7 +2150,7 @@
     {
       "action_conformal_zone": "amber",
       "bundle": {
-        "bundle_sha256": "a6a6db256ce58d1972eda1c1b37d64e5669d3d71d34191d12d7f412ed9d629a2",
+        "bundle_sha256": "043b87cd4b83fb2009c9b6e43853fface70182a401f5bf0ce914222ab3750005",
         "client_runtime": {
           "archive_sha256": "e81cedabffec7efe326f1d638a83e2886ea04749728e68736fca01e4bbcba2f0",
           "evidence_sha256": "b284f142371c7f7e4a51a861e384acfa5ca4544a554eab896e8c11d404b316fa",
@@ -2264,11 +2264,11 @@
         "conformal_finding": {
           "bus_receipt_sha256": "b284f142371c7f7e4a51a861e384acfa5ca4544a554eab896e8c11d404b316fa",
           "category": "Reliability",
-          "confidence": 0.99,
+          "confidence": 0.5,
           "context": "production",
           "rule_id": "agent-low-voltage-or-uncertainty-defer",
           "severity": "medium",
-          "source": "llm",
+          "source": "ast",
           "title": "Prefrontal synthesis withheld for human shift review"
         },
         "merit": {
@@ -2293,7 +2293,7 @@
     {
       "action_conformal_zone": "amber",
       "bundle": {
-        "bundle_sha256": "3387d63b6a5ae4b3713c83ba577ab9d3c109bffa54d6cb4f66f77031998b6f56",
+        "bundle_sha256": "dee9caef6e2ba0720315d9b8c39fafd5b4e463ed122306c15526dec69cc229c4",
         "client_runtime": {
           "archive_sha256": "e81cedabffec7efe326f1d638a83e2886ea04749728e68736fca01e4bbcba2f0",
           "evidence_sha256": "e7f302e6ed9ba516bc018148019e606d812bdbba2e3ffc253728bfa129585d15",
@@ -2407,11 +2407,11 @@
         "conformal_finding": {
           "bus_receipt_sha256": "e7f302e6ed9ba516bc018148019e606d812bdbba2e3ffc253728bfa129585d15",
           "category": "Reliability",
-          "confidence": 0.99,
+          "confidence": 0.5,
           "context": "production",
           "rule_id": "agent-low-voltage-or-uncertainty-defer",
           "severity": "medium",
-          "source": "llm",
+          "source": "ast",
           "title": "Prefrontal synthesis withheld for human shift review"
         },
         "merit": {
@@ -2436,7 +2436,7 @@
     {
       "action_conformal_zone": "amber",
       "bundle": {
-        "bundle_sha256": "90a0e3566d0718a9927ef0c43105a15d1b3ce868d02f1981ac0749d34ebcf7e0",
+        "bundle_sha256": "a2df824c9ae9ec4533eff0408281bc5e37648d3fe6196be3bd2ebdbef53deaf2",
         "client_runtime": {
           "archive_sha256": "e81cedabffec7efe326f1d638a83e2886ea04749728e68736fca01e4bbcba2f0",
           "evidence_sha256": "86ee9d84f0df8d314d971e0606faf013965210ea87145b9cf8ce644b6483415a",
@@ -2550,11 +2550,11 @@
         "conformal_finding": {
           "bus_receipt_sha256": "86ee9d84f0df8d314d971e0606faf013965210ea87145b9cf8ce644b6483415a",
           "category": "Reliability",
-          "confidence": 0.99,
+          "confidence": 0.5,
           "context": "production",
           "rule_id": "agent-low-voltage-or-uncertainty-defer",
           "severity": "medium",
-          "source": "llm",
+          "source": "ast",
           "title": "Prefrontal synthesis withheld for human shift review"
         },
         "merit": {
