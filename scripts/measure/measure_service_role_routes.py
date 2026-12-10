@@ -51,7 +51,6 @@ disputed hit can be opened at the exact commit this run saw.
 from __future__ import annotations
 
 import json
-import math
 import os
 import shutil
 import subprocess
