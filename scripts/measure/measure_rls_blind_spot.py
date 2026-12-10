@@ -393,22 +393,21 @@ def _read_generated_types(repo: Repo, dest: Path, paths: list[str]) -> None:
                 repo.types_tables.append(name)
 
 
-def wilson(hits: int, total: int) -> tuple[float, float]:
-    """95% confidence interval for a proportion.
+try:
+    from stats_common import wilson_ci
+except ImportError:  # running as a module from outside scripts/measure
+    import sys as _sys
+    from pathlib import Path as _Path
 
-    Printed next to every rate because the entire point of this run is that
-    3-of-7 was a number without one. Wilson rather than the textbook normal
-    interval: at the sample sizes further down the funnel the normal interval
-    runs past 0 and 1, which reads as certainty about the impossible.
-    """
-    if total == 0:
-        return (0.0, 0.0)
-    z = 1.959964
-    p = hits / total
-    denom = 1 + z * z / total
-    centre = (p + z * z / (2 * total)) / denom
-    margin = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
-    return (max(0.0, centre - margin), min(1.0, centre + margin))
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+    from stats_common import wilson_ci
+
+# 95% confidence interval for a proportion — printed next to every rate because
+# the entire point of this run is that 3-of-7 was a number without one. Wilson
+# rather than the textbook normal interval: at the sample sizes further down the
+# funnel the normal interval runs past 0 and 1, which reads as certainty about
+# the impossible. (stats_common holds the single implementation.)
+wilson = wilson_ci
 
 
 def _rate(hits: int, total: int) -> str:

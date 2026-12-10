@@ -235,17 +235,19 @@ def _count_non_handlers(repo: Repo, dest: Path, paths: list[str]) -> None:
             repo.non_handler_files.append(path)
 
 
-def _wilson(hits: int, total: int) -> tuple[float, float]:
-    """95% interval. A rate over 30 repositories quoted as a point estimate is
-    the 3-of-7 mistake this project already made once."""
-    if total == 0:
-        return (0.0, 0.0)
-    z = 1.96
-    p = hits / total
-    d = 1 + z * z / total
-    centre = (p + z * z / (2 * total)) / d
-    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / d
-    return (max(0.0, centre - half), min(1.0, centre + half))
+try:
+    from stats_common import wilson_ci
+except ImportError:  # running as a module from outside scripts/measure
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+    from stats_common import wilson_ci
+
+# 95% interval (stats_common holds the single Wilson implementation). A rate
+# over 30 repositories quoted as a point estimate is the 3-of-7 mistake this
+# project already made once.
+_wilson = wilson_ci
 
 
 def _pct(hits: int, total: int) -> str:

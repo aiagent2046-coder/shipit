@@ -172,15 +172,19 @@ def inspect(slug: str, stratum: str) -> Repo:
     return repo
 
 
+try:
+    from stats_common import wilson_pct
+except ImportError:  # running as a module from outside scripts/measure
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+    from stats_common import wilson_pct
+
+
 def wilson(k: int, n: int) -> tuple[float, float, float]:
-    if n == 0:
-        return (0.0, 0.0, 0.0)
-    p, z = k / n, 1.96
-    d = 1 + z * z / n
-    centre = (p + z * z / (2 * n)) / d
-    half = (z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d
-    return (round(100 * p, 1), round(100 * max(0.0, centre - half), 1),
-            round(100 * min(1.0, centre + half), 1))
+    """(rate, low, high) in percent — stats_common holds the single Wilson implementation."""
+    return wilson_pct(k, n)
 
 
 def _median(xs: list[int]) -> float:
