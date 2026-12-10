@@ -19,6 +19,7 @@ from typing import Any
 
 from app.scan.reporting.conformal.nonconformity import (
     NON_PROD_CONTEXTS,
+    STRATUM_AGENT_RUNTIME,
     STRATUM_AST_CFG,
     STRATUM_CONFIG,
     STRATUM_LLM,
@@ -71,6 +72,17 @@ DEFAULT_STRATA_POLICIES: dict[str, StratumPolicy] = {
         stratum=STRATUM_LLM,
         lambda_fix=0.0,
         lambda_review=0.38,
+        calibration_n=0,
+        upper_bound_fix=1.0,
+    ),
+    # Runtime events exported by the BrainEngine SubAgentBus bridge
+    # (source="deterministic_guard", rule_id "agent-*"): safety telemetry of an
+    # executed decision, not a code defect. Never auto-rewritten (lambda_fix=0.0
+    # by construction, like llm_rubric — no calibration corpus applies).
+    STRATUM_AGENT_RUNTIME: StratumPolicy(
+        stratum=STRATUM_AGENT_RUNTIME,
+        lambda_fix=0.0,
+        lambda_review=0.60,
         calibration_n=0,
         upper_bound_fix=1.0,
     ),
