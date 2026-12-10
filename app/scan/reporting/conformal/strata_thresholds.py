@@ -10,6 +10,20 @@ and bounded by the shipped producers' canonical confidence floors:
   - deterministic_ast_cfg: canonical prod floor is 0.60 (`error-boundary` = 0.80,
     `python-cfg-partial-guard-bypass` = 0.85) -> lambda_fix = 0.40, lambda_review = 0.60.
   - llm_rubric: unverified LLM findings carry lambda_fix = 0.0 (never auto-rewritten).
+
+Bookkeeping (corrected 2026-12-10): calibration_n / upper_bound_fix record the
+PER-STRATUM corpus of the frozen calibration run (scripts/eval/
+calibrate_conformal_risk.py), with upper_bound_fix = 1/(n+1) at zero empirical
+risk: ast 210/0.004739, secret 22/0.043478, config 6/0.142857 (the 238 of the
+original freeze = 210+22+6; the global corpus is now 244). BEFORE this fix the
+secret and config rows repeated the GLOBAL figure (244/0.004082), overstating
+their evidence ~10x.
+
+Honest caveat: config_and_schema's finite-sample bound (1/7 ≈ 0.143) exceeds
+alpha_fix = 0.05 — its lambda_fix = 0.50 is therefore NOT derived from the CRC
+bound (the calibration reports feasible: false for that stratum at alpha 0.05).
+It rests on the shipped producers' canonical confidence floor of 0.50, stated
+here rather than hidden behind a borrowed n.
 """
 
 from __future__ import annotations
@@ -58,15 +72,15 @@ DEFAULT_STRATA_POLICIES: dict[str, StratumPolicy] = {
         stratum=STRATUM_SECRET,
         lambda_fix=0.50,
         lambda_review=0.65,
-        calibration_n=244,
-        upper_bound_fix=0.004082,
+        calibration_n=22,
+        upper_bound_fix=0.043478,
     ),
     STRATUM_CONFIG: StratumPolicy(
         stratum=STRATUM_CONFIG,
         lambda_fix=0.50,
         lambda_review=0.65,
-        calibration_n=244,
-        upper_bound_fix=0.004082,
+        calibration_n=6,
+        upper_bound_fix=0.142857,
     ),
     STRATUM_LLM: StratumPolicy(
         stratum=STRATUM_LLM,
